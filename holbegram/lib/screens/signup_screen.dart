@@ -17,13 +17,7 @@ class _SignUpState extends State<SignUp> {
   final TextEditingController _passwordConfirmController =
       TextEditingController();
 
-  bool _passwordVisible = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _passwordVisible = true;
-  }
+  bool _passwordVisible = false;
 
   @override
   void dispose() {
