@@ -66,7 +66,6 @@ class _PostsState extends State<Posts> {
                                   data[index]['postId'],
                                   data[index]['postId'],
                                 );
-                                if (!context.mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text('Post Deleted'),
@@ -94,9 +93,30 @@ class _PostsState extends State<Posts> {
                       ),
                       Row(
                         children: [
-                          IconButton(
-                            icon: const Icon(Icons.favorite_border),
-                            onPressed: () {},
+                          Consumer<UserProvider>(
+                            builder: (context, userProvider, child) {
+                              final user = userProvider.user;
+                              final likes = List.from(data[index]['likes'] ?? []);
+                              final isLiked = user != null && likes.contains(user.uid);
+                              return IconButton(
+                                icon: Icon(
+                                  isLiked ? Icons.favorite : Icons.favorite_border,
+                                  color: isLiked ? Colors.red : null,
+                                ),
+                                onPressed: () async {
+                                  if (user == null) return;
+                                  final postId = data[index]['postId'];
+                                  await FirebaseFirestore.instance
+                                      .collection('posts')
+                                      .doc(postId)
+                                      .update({
+                                    'likes': isLiked
+                                        ? FieldValue.arrayRemove([user.uid])
+                                        : FieldValue.arrayUnion([user.uid]),
+                                  });
+                                },
+                              );
+                            },
                           ),
                           IconButton(
                             icon: const Icon(Icons.chat_bubble_outline),
